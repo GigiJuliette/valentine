@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Delius+Unicase:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Be My Valentine? 💕</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        color: white;
+        font-family: "Delius Unicase", cursive;
+      }
+
+      body {
+        background: linear-gradient(
+          135deg,
+          #ffc3e1 0%,
+          #ffb3d9 50%,
+          #ffa3d1 100%
+        );
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .container {
+        text-align: center;
+        padding: 20px;
+        max-width: 90%;
+      }
+
+      h1 {
+        font-size: clamp(1.8rem, 5vw, 3rem);
+        margin-bottom: 3rem;
+        font-weight: 400;
+      }
+
+      .buttons-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        place-items: center;
+        gap: 2rem;
+        position: relative;
+        min-height: 100px;
+      }
+
+      .btn {
+        padding: 1rem 3rem;
+        font-size: clamp(1.2rem, 3vw, 1.5rem);
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        min-width: 120px;
+      }
+
+      .btn:hover {
+        transform: scale(1.05);
+      }
+
+      .btn:active {
+        transform: scale(0.95);
+      }
+
+      #yesBtn {
+        background: #ff9ec4;
+        box-shadow: 0 4px 15px rgba(255, 158, 196, 0.4);
+      }
+
+      #yesBtn:hover {
+        background: #ff8bb8;
+        box-shadow: 0 6px 20px rgba(255, 158, 196, 0.6);
+      }
+
+      #noBtn {
+        background: #ff9ec4;
+        box-shadow: 0 4px 15px rgba(255, 158, 196, 0.4);
+        position: relative;
+        transition: none;
+      }
+
+      #noBtn.moving {
+        transition: 0.3s ease-in-out;
+        position: fixed;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 768px) {
+        .buttons-container {
+          gap: 1.5rem;
+        }
+
+        .btn {
+          padding: 0.8rem 2rem;
+          min-width: 100px;
+        }
+
+        h1 {
+          margin-bottom: 2rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .buttons-container {
+          gap: 1rem;
+        }
+
+        .btn {
+          padding: 0.7rem 1.5rem;
+          min-width: 90px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Do you wanna be my valentine?</h1>
+      <div class="buttons-container">
+        <button class="btn" id="yesBtn">Yes</button>
+        <button class="btn" id="noBtn">No</button>
+      </div>
+    </div>
+
+    <script>
+      const noBtn = document.getElementById("noBtn");
+
+      let isMoving = false;
+      const detectionRadius = 30;
+      const minDistance = 100;
+
+      // Calculate distance between two points
+      function getDistance(x1, y1, x2, y2) {
+        return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+      }
+
+      // Get random position that's far from cursor
+      function getRandomPosition(cursorX, cursorY) {
+        const padding = 10; // Padding from edges
+        const btnWidth = noBtn.offsetWidth;
+        const btnHeight = noBtn.offsetHeight;
+
+        let newX, newY, distance;
+        let attempts = 0;
+        const maxAttempts = 50;
+
+        do {
+          newX =
+            padding +
+            Math.random() * (window.innerWidth - btnWidth - padding * 2);
+          newY =
+            padding +
+            Math.random() * (window.innerHeight - btnHeight - padding * 2);
+
+          // Calculate distance from cursor to center of button at new position
+          const btnCenterX = newX + btnWidth / 2;
+          const btnCenterY = newY + btnHeight / 2;
+          distance = getDistance(cursorX, cursorY, btnCenterX, btnCenterY);
+
+          attempts++;
+        } while (distance < minDistance && attempts < maxAttempts);
+
+        return { x: newX, y: newY };
+      }
+
+      // Move button away from cursor
+      function moveButton(cursorX, cursorY) {
+        if (isMoving) return;
+
+        isMoving = true;
+
+        // Switch to fixed positioning and set current position
+        const rect = noBtn.getBoundingClientRect();
+        noBtn.classList.add("moving");
+        noBtn.style.left = rect.left + "px";
+        noBtn.style.top = rect.top + "px";
+
+        // Small delay to ensure position is set before moving
+        setTimeout(() => {
+          const newPos = getRandomPosition(cursorX, cursorY);
+          noBtn.style.left = newPos.x + "px";
+          noBtn.style.top = newPos.y + "px";
+        }, 10);
+
+        setTimeout(() => {
+          isMoving = false;
+        }, 300);
+      }
+
+      // Check if cursor is near button
+      function checkProximity(e) {
+        const rect = noBtn.getBoundingClientRect();
+        const btnCenterX = rect.left + rect.width / 2;
+        const btnCenterY = rect.top + rect.height / 2;
+
+        const distance = getDistance(
+          e.clientX,
+          e.clientY,
+          btnCenterX,
+          btnCenterY,
+        );
+
+        if (distance < detectionRadius + rect.width / 2) {
+          moveButton(e.clientX, e.clientY);
+        }
+      }
+
+      // Handle mouse move
+      document.addEventListener("mousemove", checkProximity);
+
+      // Handle touch move for mobile
+      document.addEventListener("touchmove", (e) => {
+        if (e.touches.length > 0) {
+          const touch = e.touches[0];
+          checkProximity({
+            clientX: touch.clientX,
+            clientY: touch.clientY,
+          });
+        }
+      });
+
+      // Handle "No" button click (just in case they manage to click it)
+      noBtn.addEventListener("click", (e) => {
+        moveButton(e.clientX, e.clientY);
+      });
+    </script>
+  </body>
+</html>
